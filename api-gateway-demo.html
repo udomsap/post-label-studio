@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Gateway Demo — Multi-Client & Multi-Account | POST LABEL STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .gw-page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .gw-demo-banner {
+      background: var(--color-pending-100);
+      color: var(--color-pending-700);
+      border-bottom: 1px solid #FCD34D;
+      padding: 7px 20px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gw-demo-pill {
+      background: var(--color-pending-700);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+    }
+    .gw-header {
+      background: var(--color-navy-900);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .gw-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .gw-header p {
+      font-size: 13px;
+      color: var(--color-slate-300);
+      margin-top: 4px;
+    }
+    .gw-mapping-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .gw-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .gw-mini-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--color-slate-50);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .gw-mini-card.active {
+      border-color: var(--color-navy-900);
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+    }
+    .gw-mini-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--color-navy-900);
+    }
+    .gw-stages {
+      display: grid;
+      grid-template-columns: 1.05fr 0.9fr 1.05fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .gw-step {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--color-slate-50);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      transition: all 180ms ease;
+    }
+    .gw-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .gw-step.ok {
+      background: var(--color-success-50);
+      border-color: #86EFAC;
+    }
+    .gw-step.warn {
+      background: var(--color-pending-50);
+      border-color: #FCD34D;
+    }
+    .gw-step.fail {
+      background: var(--color-error-50);
+      border-color: #FCA5A5;
+    }
+    .gw-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-navy-900);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+    .gw-code {
+      background: var(--color-navy-950);
+      color: #E2E8F0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      max-height: 310px;
+      margin: 0;
+      white-space: pre;
+    }
+    @media (max-width: 1120px) {
+      .gw-stages { grid-template-columns: 1fr; }
+      .gw-mapping-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .gw-mini-grid { grid-template-columns: 1fr; }
+      .gw-page { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gw-demo-banner" role="status">
+    <div>
+      <span class="gw-demo-pill">DEMO MODE</span>
+      <span>หน้าตัวอย่างจำลองการเรียก API แบบหลายระบบ (Multi-Client) และสลับบัญชีไปรษณีย์ไทย (Multi-Account) — ไม่มีการเรียก PostOne API จริง</span>
+    </div>
+    <span class="text-xs font-mono">DEMO Tracking Only • Zero Credentials Stored</span>
+  </div>
+
+  <main class="gw-page">
+    <header class="gw-header">
+      <div>
+        <h1>POST LABEL STUDIO — API Gateway Demo</h1>
+        <p>จำลองเส้นทางการวิ่งของ Request จาก POS / Web Store / ERP เข้ามาที่ Standard API ชุดเดียวกัน แล้วกระจายไปยังบัญชีไปรษณีย์ไทยหลาย Account</p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <a href="index.html" class="btn btn-secondary">← กลับไปหน้าหลัก Prototype</a>
+      </div>
+    </header>
+
+    <!-- Top Mapping Summary -->
+    <section class="gw-mapping-grid" aria-label="สรุปการจับคู่ระบบและบัญชีไปรษณีย์ไทย">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1. Inbound Clients (ระบบที่เข้ามาขอเลข)</h2>
+            <p class="card-subtitle">ทุกระบบเรียก Endpoint ชุดเดียวกัน แยกสิทธิ์ด้วย API Key</p>
+          </div>
+          <span class="badge badge-navy">1 Shared API</span>
+        </div>
+        <div class="card-body">
+          <div class="gw-mini-grid" id="clients-summary"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">2. Outbound PostOne Accounts (บัญชีไปรษณีย์ไทย)</h2>
+            <p class="card-subtitle">Credentials เก็บบน Server/Vault เท่านั้น ไม่ส่งให้ Browser</p>
+          </div>
+          <span class="badge badge-success">Multi-Account</span>
+        </div>
+        <div class="card-body">
+          <div class="gw-mini-grid" id="accounts-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Stage Interactive Simulator -->
+    <section class="gw-stages" aria-label="ตัวจำลองการส่งคำขอ API">
+      <!-- Stage 1: Request Builder -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Stage 1: External System Request</h2>
+            <p class="card-subtitle">เลือกข้อมูลจำลองที่ POS / Web / ERP ส่งเข้ามา</p>
+          </div>
+        </div>
+        <div class="card-body flex flex-col gap-3">
+          <div class="form-group">
+            <label class="form-label" for="sim-client">ระบบที่เรียกเข้ามา (API Client)</label>
+            <select id="sim-client" class="form-control"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sim-mode">Endpoint ที่ต้องการเรียก</label>
+            <select id="sim-mode" class="form-control">
+              <option value="bookings">POST /api/v1/bookings — ขอเลข Tracking ทันที (แนวทางที่ 1)</option>
+              <option value="orders">POST /api/v1/orders — ส่งออเดอร์มารอแพ็ก (แนวทางที่ 2)</option>
+            </select>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="sim-ext-id">externalOrderId / Idempotency-Key</label>
+              <input id="sim-ext-id" class="form-control font-mono" value="POS-INV-2026-00981" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sim-service">Service Code</label>
+              <select id="sim-service" class="form-control">
+                <option value="EMS">EMS</option>
+                <option value="REG">REG</option>
+                <option value="PAR">PAR</option>
+                <option value="ECO">ECO</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="sim-sender">Sender Profile (ผู้ส่ง)</label>
+              <select id="sim-sender" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sim-pkg-count">จำนวนกล่อง (Packages)</label>
+              <select id="sim-pkg-count" class="form-control">
+                <option value="1">1 กล่อง</option>
+                <option value="2" selected>2 กล่อง</option>
+                <option value="3">3 กล่อง</option>
+                <option value="5">5 กล่อง</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sim-account-override">PostOne Account Override (ไม่บังคับ)</label>
+            <select id="sim-account-override" class="form-control"></select>
+            <span class="form-hint">เลือก Auto-resolve เพื่อดูการเลือกบัญชีตามกฎ: Request → Sender → Client Default</span>
+          </div>
+
+          <div class="flex gap-2 flex-wrap mt-1">
+            <button type="button" class="btn btn-primary flex-1" id="btn-send">ยิง Request จำลอง (Send Request)</button>
+            <button type="button" class="btn btn-secondary" id="btn-replay">ยิงซ้ำเลขบิลเดิม</button>
+          </div>
+
+          <hr class="divider" style="margin:4px 0;" />
+          <div class="form-label">HTTP Request Preview</div>
+          <pre class="gw-code" id="request-preview"></pre>
+        </div>
+      </div>
+
+      <!-- Stage 2: Gateway Pipeline Trace -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Stage 2: Gateway Routing Trace</h2>
+            <p class="card-subtitle">ลำดับการตรวจสอบภายใน POST LABEL STUDIO</p>
+          </div>
+          <span class="badge badge-neutral" id="trace-badge">รอส่งคำขอ</span>
+        </div>
+        <div class="card-body flex flex-col gap-3" id="pipeline-steps"></div>
+      </div>
+
+      <!-- Stage 3: Response JSON -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Stage 3: API Response</h2>
+            <p class="card-subtitle">ผลลัพธ์ที่ส่งกลับให้ระบบต้นทาง (จำลอง)</p>
+          </div>
+          <span class="badge badge-neutral" id="response-status-badge">—</span>
+        </div>
+        <div class="card-body flex flex-col gap-3">
+          <div id="response-summary" class="alert alert-info text-sm">
+            กดปุ่ม <strong>ยิง Request จำลอง</strong> เพื่อดูผลลัพธ์การจองและการสลับบัญชีไปรษณีย์ไทย
+          </div>
+          <pre class="gw-code" id="response-json">{
+  "hint": "Click 'Send Request' to simulate API call"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Request Log -->
+    <section class="card" aria-label="ประวัติคำขอที่จำลอง">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Live Gateway Request Log</h2>
+          <p class="card-subtitle">บันทึกคำขอทั้งหมดที่จำลองในเซสชันนี้</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-log">ล้าง Log</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>เวลา</th>
+              <th>Client</th>
+              <th>Endpoint</th>
+              <th>externalOrderId</th>
+              <th>PostOne Account</th>
+              <th>กล่อง</th>
+              <th>Status</th>
+              <th>ผลลัพธ์</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody">
+            <tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">ยังไม่มีประวัติการเรียก API</div><div>ทดลองกดยิง Request ด้านบนได้เลยครับ</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Store & Config (Single Source of Truth with index.html) -->
+  <script src="js/config/appConfig.js"></script>
+  <script src="js/config/services.js"></script>
+  <script src="js/utils/helpers.js"></script>
+  <script src="js/data/mockData.js"></script>
+  <script src="js/state/store.js"></script>
+  <script>
+    (function () {
+      const CLIENTS = PLS.store.getApiClients().map((c) => ({
+        id: c.id,
+        name: c.name,
+        code: c.code,
+        apiKeyMasked: c.keyPrefix,
+        defaultSenderId: c.defaultSenderProfileId,
+        defaultAccountId: c.defaultCarrierAccountId,
+        allowedAccountIds: c.allowedCarrierAccountIds || []
+      }));
+
+      const ACCOUNTS = PLS.store.getCarrierAccounts().map((a) => ({
+        id: a.id,
+        code: a.code,
+        label: a.name,
+        contract: a.contractRef || '-'
+      }));
+
+      const SENDERS = PLS.store.getState().senderProfiles.map((s) => ({
+        id: s.id,
+        name: s.name,
+        carrierAccountId: s.carrierAccountId || ''
+      }));
+
+      const idempotencyStore = new Map();
+      const logs = [];
+      let seq = 1001;
+
+      const elClient = document.getElementById('sim-client');
+      const elMode = document.getElementById('sim-mode');
+      const elExtId = document.getElementById('sim-ext-id');
+      const elService = document.getElementById('sim-service');
+      const elSender = document.getElementById('sim-sender');
+      const elPkgCount = document.getElementById('sim-pkg-count');
+      const elOverride = document.getElementById('sim-account-override');
+      const elReqPreview = document.getElementById('request-preview');
+      const elPipeline = document.getElementById('pipeline-steps');
+      const elTraceBadge = document.getElementById('trace-badge');
+      const elRespBadge = document.getElementById('response-status-badge');
+      const elRespSummary = document.getElementById('response-summary');
+      const elRespJson = document.getElementById('response-json');
+      const elLogBody = document.getElementById('log-tbody');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function populateControls() {
+        elClient.innerHTML = CLIENTS.map((c) => `<option value="${c.id}">${esc(c.name)} (${c.code})</option>`).join('');
+        elSender.innerHTML = SENDERS.map((s) => `<option value="${s.id}">${esc(s.name)} → ${s.carrierAccountId}</option>`).join('');
+        elOverride.innerHTML = `<option value="">Auto-resolve (Request ไม่ระบุบัญชี)</option>` +
+          ACCOUNTS.map((a) => `<option value="${a.id}">${esc(a.label)} (${a.id})</option>`).join('');
+      }
+
+      function renderSummaryCards(activeClientId, activeAccountId) {
+        document.getElementById('clients-summary').innerHTML = CLIENTS.map((c) => `
+          <div class="gw-mini-card ${c.id === activeClientId ? 'active' : ''}">
+            <div class="gw-mini-title">${esc(c.code)}</div>
+            <div class="text-secondary">${esc(c.name)}</div>
+            <div class="font-mono text-xs text-muted">${esc(c.apiKeyMasked)}</div>
+            <div class="text-xs mt-1">Allowed: <strong>${c.allowedAccountIds.join(', ')}</strong></div>
+          </div>
+        `).join('');
+
+        document.getElementById('accounts-summary').innerHTML = ACCOUNTS.map((a) => `
+          <div class="gw-mini-card ${a.id === activeAccountId ? 'active' : ''}">
+            <div class="gw-mini-title">${esc(a.id)}</div>
+            <div class="text-secondary">${esc(a.label)}</div>
+            <div class="font-mono text-xs text-muted">${esc(a.contract)}</div>
+            <div class="mt-1"><span class="badge badge-success"><span class="badge-dot"></span>Server Vault</span></div>
+          </div>
+        `).join('');
+      }
+
+      function buildPayload() {
+        const mode = elMode.value;
+        const pkgCount = Number(elPkgCount.value) || 1;
+        const packages = Array.from({ length: pkgCount }, (_, i) => ({
+          weightKg: Number((0.9 + i * 0.4).toFixed(2)),
+          widthCm: 20,
+          lengthCm: 30,
+          heightCm: 12
+        }));
+
+        const payload = {
+          externalOrderId: elExtId.value.trim() || 'POS-INV-2026-00981',
+          senderProfileId: elSender.value,
+          serviceCode: elService.value,
+          recipient: {
+            name: 'สมชาย ใจดี',
+            phone: '081-234-5678',
+            address: '123/45 ถ.ลาดพร้าว',
+            subdistrict: 'จอมพล',
+            district: 'จตุจักร',
+            province: 'กรุงเทพมหานคร',
+            postalCode: '10900'
+          }
+        };
+        if (elOverride.value) {
+          payload.carrierAccountId = elOverride.value;
+        }
+        if (mode === 'bookings') {
+          payload.packages = packages;
+        }
+        return payload;
+      }
+
+      function renderRequestPreview() {
+        const client = CLIENTS.find((c) => c.id === elClient.value) || CLIENTS[0];
+        const mode = elMode.value;
+        const extId = elExtId.value.trim() || 'POS-INV-2026-00981';
+        const endpoint = mode === 'bookings' ? 'POST /api/v1/bookings' : 'POST /api/v1/orders';
+        const payload = buildPayload();
+
+        elReqPreview.textContent =
+`${endpoint}
+Authorization: Bearer ${client.apiKeyMasked}
+Idempotency-Key: ${extId}
+Content-Type: application/json
+
+${JSON.stringify(payload, null, 2)}`;
+
+        renderSummaryCards(client.id, elOverride.value || null);
+      }
+
+      function renderPipeline(steps) {
+        const defaultSteps = [
+          { num: 1, title: 'Verify API Key & Client Scope', state: '', desc: 'ตรวจสิทธิ์ของระบบต้นทาง' },
+          { num: 2, title: 'Check Idempotency-Key', state: '', desc: 'ป้องกันการจองเลขซ้ำเมื่อส่งบิลเดิม' },
+          { num: 3, title: 'Resolve PostOne Account', state: '', desc: 'Request → SenderProfile → Client Default' },
+          { num: 4, title: 'Call PostOne API Adapter', state: '', desc: 'ส่งต่อไปยังบัญชีไปรษณีย์ไทยที่เลือก (Server-side)' },
+          { num: 5, title: 'Persist & Return Response', state: '', desc: 'บันทึก Order/Packages/Tracking และส่งกลับ' }
+        ];
+        const list = steps || defaultSteps;
+        elPipeline.innerHTML = list.map((s) => `
+          <div class="gw-step ${s.state}">
+            <div class="gw-step-head">
+              <span class="flex items-center"><span class="gw-step-num">${s.num}</span>${esc(s.title)}</span>
+              ${s.badge ? `<span class="badge ${s.badgeCls || 'badge-neutral'}">${esc(s.badge)}</span>` : ''}
+            </div>
+            <div class="text-xs text-secondary">${esc(s.desc)}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderLogs() {
+        if (!logs.length) {
+          elLogBody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-state-title">ยังไม่มีประวัติการเรียก API</div><div>ทดลองกดยิง Request ด้านบนได้เลยครับ</div></div></td></tr>`;
+          return;
+        }
+        elLogBody.innerHTML = logs.map((l) => `
+          <tr>
+            <td class="text-xs text-muted font-mono">${esc(l.time)}</td>
+            <td class="font-semibold">${esc(l.clientCode)}</td>
+            <td class="font-mono text-xs">${esc(l.endpoint)}</td>
+            <td class="font-mono text-xs">${esc(l.extId)}</td>
+            <td class="font-mono text-xs">${esc(l.accountId)}</td>
+            <td>${esc(l.pkgLabel)}</td>
+            <td><span class="badge ${l.badgeCls}">${esc(l.status)}</span></td>
+            <td class="text-xs">${esc(l.note)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function simulateRequest() {
+        const client = CLIENTS.find((c) => c.id === elClient.value) || CLIENTS[0];
+        const sender = SENDERS.find((s) => s.id === elSender.value) || SENDERS[0];
+        const mode = elMode.value;
+        const endpoint = mode === 'bookings' ? '/api/v1/bookings' : '/api/v1/orders';
+        const extId = elExtId.value.trim() || 'POS-INV-2026-00981';
+        const idemKey = `${client.id}:${mode}:${extId}`;
+        const overrideId = elOverride.value;
+        const serviceCode = elService.value;
+        const pkgCount = Number(elPkgCount.value) || 1;
+        const nowStr = new Date().toLocaleTimeString('th-TH');
+
+        // Resolve PostOne Account
+        let resolvedAccountId = client.defaultAccountId;
+        let resolveRule = 'Client Default';
+        if (overrideId) {
+          resolvedAccountId = overrideId;
+          resolveRule = 'Request Override (carrierAccountId)';
+        } else if (sender && sender.carrierAccountId) {
+          resolvedAccountId = sender.carrierAccountId;
+          resolveRule = `SenderProfile (${sender.id})`;
+        }
+
+        const account = ACCOUNTS.find((a) => a.id === resolvedAccountId) || ACCOUNTS[0];
+        renderSummaryCards(client.id, account.id);
+
+        // Step 1: Client check
+        const allowed = client.allowedAccountIds.includes(account.id);
+
+        // Step 2: Check replay BEFORE failing or creating
+        if (idempotencyStore.has(idemKey)) {
+          const cached = idempotencyStore.get(idemKey);
+          renderPipeline([
+            { num: 1, title: 'Verify API Key & Client Scope', state: 'ok', badge: 'OK', badgeCls: 'badge-success', desc: `ยืนยันตัวตน ${client.code} สำเร็จ` },
+            { num: 2, title: 'Check Idempotency-Key', state: 'warn', badge: 'REPLAY', badgeCls: 'badge-pending', desc: `พบ Key "${extId}" เคยประมวลผลแล้ว — คืนผลลัพธ์เดิมโดยไม่จองเลขใหม่` },
+            { num: 3, title: 'Resolve PostOne Account', state: 'ok', badge: cached.carrierAccountId, badgeCls: 'badge-neutral', desc: `ใช้บัญชีเดิมจากคำขอก่อนหน้า` },
+            { num: 4, title: 'Call PostOne API Adapter', state: 'warn', badge: 'SKIPPED', badgeCls: 'badge-pending', desc: 'ข้ามการเรียก PostOne API เพื่อป้องกันเลข Tracking ซ้ำซ้อน' },
+            { num: 5, title: 'Persist & Return Response', state: 'ok', badge: '200 OK', badgeCls: 'badge-success', desc: 'คืนค่าผลลัพธ์เดิมให้ระบบต้นทาง' }
+          ]);
+          elTraceBadge.className = 'badge badge-pending';
+          elTraceBadge.textContent = 'Idempotent Replay';
+          elRespBadge.className = 'badge badge-pending';
+          elRespBadge.textContent = '200 OK (Replay)';
+          elRespSummary.className = 'alert alert-warning text-sm';
+          elRespSummary.innerHTML = `<strong>ป้องกันการจองซ้ำสำเร็จ!</strong> พบคำขอเดิม <code>${esc(extId)}</code> จึงคืนเลข Tracking เดิมโดยไม่เรียก PostOne API ใหม่`;
+          elRespJson.textContent = JSON.stringify({ ...cached, idempotentReplay: true }, null, 2);
+
+          logs.unshift({
+            time: nowStr, clientCode: client.code, endpoint, extId,
+            accountId: cached.carrierAccountId, pkgLabel: mode === 'bookings' ? `${cached.assignments.length} กล่อง` : 'รอแพ็ก',
+            status: '200 REPLAY', badgeCls: 'badge-pending', note: 'คืนค่าเดิม (ไม่จองซ้ำ)'
+          });
+          renderLogs();
+          return;
+        }
+
+        // Step 3: Permission check on resolved account
+        if (!allowed) {
+          const errResp = {
+            error: 'FORBIDDEN_CARRIER_ACCOUNT',
+            isDemo: true,
+            clientCode: client.code,
+            requestedAccountId: account.id,
+            allowedAccountIds: client.allowedAccountIds,
+            message: `Client ${client.code} ไม่มีสิทธิ์ใช้งานบัญชีไปรษณีย์ไทย ${account.id}`
+          };
+          renderPipeline([
+            { num: 1, title: 'Verify API Key & Client Scope', state: 'ok', badge: 'OK', badgeCls: 'badge-success', desc: `ยืนยันตัวตน ${client.code} สำเร็จ` },
+            { num: 2, title: 'Check Idempotency-Key', state: 'ok', badge: 'NEW', badgeCls: 'badge-neutral', desc: `ไม่พบ Key "${extId}" ซ้ำ` },
+            { num: 3, title: 'Resolve PostOne Account', state: 'fail', badge: '403', badgeCls: 'badge-error', desc: `กฎ: ${resolveRule} → เลือก ${account.id} แต่ไม่อยู่ใน allowedAccountIds` },
+            { num: 4, title: 'Call PostOne API Adapter', state: 'fail', badge: 'BLOCKED', badgeCls: 'badge-error', desc: 'หยุดการส่งต่อคำขอเพื่อความปลอดภัย' },
+            { num: 5, title: 'Persist & Return Response', state: 'fail', badge: '403', badgeCls: 'badge-error', desc: 'คืนข้อผิดพลาด 403 Forbidden' }
+          ]);
+          elTraceBadge.className = 'badge badge-error';
+          elTraceBadge.textContent = 'Blocked (403)';
+          elRespBadge.className = 'badge badge-error';
+          elRespBadge.textContent = '403 Forbidden';
+          elRespSummary.className = 'alert alert-error text-sm';
+          elRespSummary.innerHTML = `<strong>ไม่อนุญาตให้ใช้บัญชีนี้:</strong> <code>${esc(client.code)}</code> มีสิทธิ์ใช้เฉพาะ <code>${esc(client.allowedAccountIds.join(', '))}</code>`;
+          elRespJson.textContent = JSON.stringify(errResp, null, 2);
+
+          logs.unshift({
+            time: nowStr, clientCode: client.code, endpoint, extId,
+            accountId: account.id, pkgLabel: '-',
+            status: '403 FORBIDDEN', badgeCls: 'badge-error', note: 'Client ไม่มีสิทธิ์ใช้บัญชีนี้'
+          });
+          renderLogs();
+          return;
+        }
+
+        // Success path
+        let response;
+        if (mode === 'orders') {
+          const orderId = `ord-${seq++}`;
+          response = {
+            status: 'pending',
+            isDemo: true,
+            orderId,
+            clientCode: client.code,
+            externalOrderId: extId,
+            carrierAccountId: account.id,
+            serviceCode,
+            message: 'รับออเดอร์เข้าคิวรอแพ็กแล้ว (ยังไม่เรียก PostOne API)'
+          };
+          renderPipeline([
+            { num: 1, title: 'Verify API Key & Client Scope', state: 'ok', badge: 'OK', badgeCls: 'badge-success', desc: `ยืนยันตัวตน ${client.code} สำเร็จ` },
+            { num: 2, title: 'Check Idempotency-Key', state: 'ok', badge: 'NEW', badgeCls: 'badge-neutral', desc: `Key "${extId}" เป็นคำขอใหม่` },
+            { num: 3, title: 'Resolve PostOne Account', state: 'ok', badge: account.id, badgeCls: 'badge-navy', desc: `กฎที่จับคู่: ${resolveRule}` },
+            { num: 4, title: 'Call PostOne API Adapter', state: 'warn', badge: 'DEFERRED', badgeCls: 'badge-pending', desc: 'แนวทางที่ 2: ยังไม่จองเลขจนกว่าพนักงานจะคีย์จำนวนกล่องจริง' },
+            { num: 5, title: 'Persist & Return Response', state: 'ok', badge: '201', badgeCls: 'badge-success', desc: `บันทึก Order ${orderId} สถานะ pending` }
+          ]);
+          elRespSummary.className = 'alert alert-success text-sm';
+          elRespSummary.innerHTML = `<strong>รับออเดอร์มารอแพ็กสำเร็จ!</strong> ผูกกับบัญชี <code>${esc(account.id)}</code> และรอพนักงานคีย์จำนวนกล่องจริง`;
+          logs.unshift({
+            time: nowStr, clientCode: client.code, endpoint, extId,
+            accountId: account.id, pkgLabel: 'รอแพ็ก',
+            status: '201 CREATED', badgeCls: 'badge-success', note: `Pending Order (${resolveRule})`
+          });
+        } else {
+          const bookingId = `bk-${seq}`;
+          const orderId = `ord-${seq}`;
+          const assignments = Array.from({ length: pkgCount }, (_, idx) => {
+            const num = String(seq++).padStart(4, '0');
+            return {
+              packageNumber: idx + 1,
+              trackingNumber: `DEMO-${account.code}-${serviceCode}-${num}TH`,
+              isMock: true
+            };
+          });
+          response = {
+            status: 'booked',
+            isDemo: true,
+            bookingId,
+            orderId,
+            clientCode: client.code,
+            externalOrderId: extId,
+            carrierAccountId: account.id,
+            resolutionRule: resolveRule,
+            serviceCode,
+            assignments,
+            labelPdfUrl: `/api/v1/orders/${orderId}/labels/pdf?size=100x150mm`,
+            disclaimer: 'หมายเลขขึ้นต้นด้วย DEMO- เป็นข้อมูลตัวอย่างสำหรับทดสอบ UI เท่านั้น'
+          };
+          renderPipeline([
+            { num: 1, title: 'Verify API Key & Client Scope', state: 'ok', badge: 'OK', badgeCls: 'badge-success', desc: `ยืนยันตัวตน ${client.code} สำเร็จ` },
+            { num: 2, title: 'Check Idempotency-Key', state: 'ok', badge: 'NEW', badgeCls: 'badge-neutral', desc: `Key "${extId}" เป็นคำขอใหม่` },
+            { num: 3, title: 'Resolve PostOne Account', state: 'ok', badge: account.id, badgeCls: 'badge-navy', desc: `กฎที่จับคู่: ${resolveRule}` },
+            { num: 4, title: 'Call PostOne API Adapter', state: 'ok', badge: 'SIMULATED', badgeCls: 'badge-success', desc: `ส่งคำขอไปที่ ${account.label} สำเร็จ (${pkgCount} กล่อง)` },
+            { num: 5, title: 'Persist & Return Response', state: 'ok', badge: '201', badgeCls: 'badge-success', desc: `บันทึก ${pkgCount} Tracking Assignments และสร้างลิงก์ PDF` }
+          ]);
+          elRespSummary.className = 'alert alert-success text-sm';
+          elRespSummary.innerHTML = `<strong>จองสำเร็จ (Demo)!</strong> ใช้บัญชี <code>${esc(account.id)}</code> (กฎ: ${esc(resolveRule)}) ออกเลขตัวอย่าง ${pkgCount} กล่อง`;
+          logs.unshift({
+            time: nowStr, clientCode: client.code, endpoint, extId,
+            accountId: account.id, pkgLabel: `${pkgCount} กล่อง`,
+            status: '201 CREATED', badgeCls: 'badge-success', note: resolveRule
+          });
+        }
+
+        idempotencyStore.set(idemKey, response);
+        elTraceBadge.className = 'badge badge-success';
+        elTraceBadge.textContent = 'Completed';
+        elRespBadge.className = 'badge badge-success';
+        elRespBadge.textContent = '201 Created';
+        elRespJson.textContent = JSON.stringify(response, null, 2);
+        renderLogs();
+      }
+
+      // Events
+      [elClient, elMode, elExtId, elService, elSender, elPkgCount, elOverride].forEach((el) => {
+        el.addEventListener('change', renderRequestPreview);
+        el.addEventListener('input', renderRequestPreview);
+      });
+      document.getElementById('btn-send').addEventListener('click', simulateRequest);
+      document.getElementById('btn-replay').addEventListener('click', simulateRequest);
+      document.getElementById('btn-clear-log').addEventListener('click', () => {
+        logs.length = 0;
+        idempotencyStore.clear();
+        renderLogs();
+      });
+
+      populateControls();
+      renderPipeline(null);
+      renderRequestPreview();
+    })();
+  </script>
+</body>
+</html>

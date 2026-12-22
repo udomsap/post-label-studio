@@ -1,0 +1,19 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# Environment & secrets (Phase 2 readiness)
+.env
+.env.*
+!.env.example
+
+# Node / dependencies (Phase 2 readiness)
+node_modules/
+dist/

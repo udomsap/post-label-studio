@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Print Stylesheet — Dynamic Label Sizes & A4 Handover Manifest
+   ========================================================================== */
+
+#print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 100mm 150mm;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .app-shell,
+  .modal-backdrop,
+  .toast-container,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-label-page {
+    width: var(--lbl-w, 100mm);
+    height: var(--lbl-h, 150mm);
+    margin: 0;
+    padding: 0;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .print-label-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .shipping-label {
+    width: var(--lbl-w, 100mm) !important;
+    height: var(--lbl-h, 150mm) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+
+  /* A4 Handover Manifest */
+  .print-manifest-page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm;
+    box-sizing: border-box;
+    font-family: var(--font-sans);
+    color: #000000;
+    background: #FFFFFF;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  .manifest-title {
+    font-size: 15pt;
+    font-weight: 800;
+    margin-bottom: 2mm;
+  }
+
+  .manifest-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9pt;
+    border-bottom: 0.5mm solid #000;
+    padding-bottom: 3mm;
+    margin-bottom: 4mm;
+  }
+
+  .manifest-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin-bottom: 8mm;
+  }
+
+  .manifest-table th,
+  .manifest-table td {
+    border: 0.25mm solid #000;
+    padding: 2mm 2.5mm;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .manifest-table th {
+    background: #F1F5F9;
+    font-weight: 700;
+  }
+
+  .manifest-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12mm;
+    margin-top: 12mm;
+    page-break-inside: avoid;
+  }
+
+  .manifest-sign-box {
+    border: 0.3mm solid #000;
+    padding: 4mm;
+    text-align: center;
+    min-height: 28mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
